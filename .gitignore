@@ -1,0 +1,10 @@
+node_modules/
+ios/
+android/
+build/
+Payload/
+*.ipa
+*.apk
+.DS_Store
+www/index.html
+resources/icon-1024.png
