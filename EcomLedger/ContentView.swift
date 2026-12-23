@@ -72,7 +72,7 @@ struct ContentView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 58, height: 58)
+                    .frame(width: 54, height: 54)
                     .background(accent.gradient, in: Circle())
                     .shadow(color: accent.color.opacity(0.45), radius: 14, x: 0, y: 8)
             }
@@ -81,8 +81,8 @@ struct ContentView: View {
 
             tabButton(.settings)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(.ultraThinMaterial, in: Capsule())
         .overlay(
             Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1)
@@ -108,7 +108,7 @@ struct ContentView: View {
             }
             .foregroundStyle(selected ? accent.color : Color.secondary)
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .background(selected ? accent.color.opacity(0.13) : Color.clear,
                         in: Capsule())
             .scaleEffect(selected ? 1.05 : 1.0)

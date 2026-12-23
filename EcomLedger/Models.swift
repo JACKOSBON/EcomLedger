@@ -42,6 +42,7 @@ struct LedgerEntry: Identifiable, Codable, Equatable {
 
 enum Period: String, CaseIterable, Identifiable {
     case today
+    case week
     case month
     case all
 
@@ -50,7 +51,8 @@ enum Period: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .today: return "Aaj"
-        case .month: return "Is Mahine"
+        case .week: return "Week"
+        case .month: return "Mahina"
         case .all: return "Sab"
         }
     }
@@ -60,6 +62,8 @@ enum Period: String, CaseIterable, Identifiable {
         switch self {
         case .today:
             return cal.isDateInToday(date)
+        case .week:
+            return cal.isDate(date, equalTo: Date(), toGranularity: .weekOfYear)
         case .month:
             return cal.isDate(date, equalTo: Date(), toGranularity: .month)
         case .all:

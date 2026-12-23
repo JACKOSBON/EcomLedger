@@ -71,21 +71,33 @@ struct HomeView: View {
             .buttonStyle(.plain)
         }
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 12)
     }
 
     // MARK: Period
 
     private var periodPicker: some View {
-        Picker("Period", selection: $period.animation(.spring(response: 0.4, dampingFraction: 0.85))) {
+        HStack(spacing: 4) {
             ForEach(Period.allCases) { p in
-                Text(p.label).tag(p)
+                Button {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                        period = p
+                    }
+                } label: {
+                    Text(p.label)
+                        .font(.system(size: 14, weight: .bold))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 11)
+                        .foregroundStyle(period == p ? Color.white : Color.secondary)
+                        .background(period == p ? accent.color : Color.clear,
+                                    in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
-        .pickerStyle(.segmented)
-        .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 12)
-        .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.05), value: appeared)
+        .padding(5)
+        .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+        .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 4)
     }
 
     // MARK: Hero
@@ -126,7 +138,6 @@ struct HomeView: View {
         )
         .shadow(color: accent.color.opacity(0.35), radius: 22, x: 0, y: 12)
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 16)
         .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.1), value: appeared)
     }
 
@@ -140,7 +151,6 @@ struct HomeView: View {
                      count: totals.expenseCount, color: .red)
         }
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 16)
         .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.16), value: appeared)
     }
 
@@ -214,7 +224,6 @@ struct HomeView: View {
             }
         }
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 16)
         .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.22), value: appeared)
     }
 
@@ -251,7 +260,6 @@ struct HomeView: View {
             }
         }
         .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 16)
         .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.28), value: appeared)
     }
 }
