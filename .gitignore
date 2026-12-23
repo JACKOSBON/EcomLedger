@@ -1,10 +1,7 @@
-node_modules/
-ios/
-android/
 build/
 Payload/
 *.ipa
-*.apk
 .DS_Store
-www/index.html
-resources/icon-1024.png
+xcuserdata/
+*.xcuserstate
+EcomLedger/Assets.xcassets/AppIcon.appiconset/icon-1024.png

@@ -1,20 +1,22 @@
-# EcomLedger
+# EcomLedger (Native Swift)
 
 E-commerce ka seedha hisaab — **kitna kamaya, kitna kharcha hua, net kitna bacha.**
 
-Minimal, clean look, smooth animations, light + dark theme, aur 4 theme rang.
-App poori offline chalti hai, data sirf phone me rehta hai.
+Proper native iOS app, **Swift + SwiftUI** me bani hui. Koi HTML/WebView nahi.
+Minimal clean look, smooth spring animations, light + dark theme, 4 theme rang,
+iPhone-style glass bottom bar. Data phone me hi rehta hai (UserDefaults), internet nahi chahiye.
 
 ## App me kya hai
 
-- **Hisaab (Home)** — Net Bacha bada-bada, saath me ring jo dikhati hai kamai ka kitna % kharcha gaya.
-  Neeche Kitna Kamaya / Kitna Kharcha, "Kharcha kahan gaya" category-wise, aur haal ki entries.
-  Upar Aaj / Is Mahine / Sab ka filter.
-- **+ Entry** — Kamaya ya Kharcha chuno, amount likho, category chuno (Sale, Settlement /
-  Maal, Courier, Packaging, Return charge, Ads, Platform fee…), chaaho toh note aur tareekh.
-- **Entries** — saari entries tareekh-wise, Kamaya/Kharcha filter, tap karke badlo ya delete karo.
-- **Settings** — Light / Dark / Auto theme, theme rang, backup (share sheet se Files me save)
-  aur backup se restore.
+- **Hisaab** — Net Bacha bada-bada, ring jo dikhati hai kamai ka kitna % kharcha gaya,
+  Kitna Kamaya / Kitna Kharcha cards, Aaj / Is Mahine / Sab filter,
+  "Kharcha kahan gaya" category-wise, haal ki entries.
+- **+ Entry** — Kamaya ya Kharcha, amount, category chips
+  (Sale, Settlement / Maal, Courier, Packaging, Return charge, Ads, Platform fee),
+  note aur tareekh. Haptic feedback ke saath save.
+- **Entries** — tareekh-wise list, Kamaya/Kharcha filter, swipe karke delete, tap karke edit.
+- **Settings** — Auto/Light/Dark theme, theme rang, backup share-sheet se,
+  backup se restore (purani HTML app ka backup bhi restore ho jata hai).
 
 ## Formula
 
@@ -22,29 +24,29 @@ App poori offline chalti hai, data sirf phone me rehta hai.
 Net Bacha = Kul Kamaya − Kul Kharcha
 ```
 
-Example: Kamaya ₹12,500 (Sale ₹10,000 + Settlement ₹2,500),
-Kharcha ₹3,000 (Courier ₹1,800 + Packaging ₹700 + Ads ₹500)
-→ Net Bacha **₹9,500**, kharcha kamai ka **24%**.
+Example: Kamaya ₹12,500, Kharcha ₹3,000 → Net **₹9,500**, kharcha kamai ka **24%**.
 
-## IPA / APK banana (GitHub Actions)
+## IPA banana (GitHub Actions)
 
-1. `.github/workflows/build.yml` file repo me honi chahiye (ek baar paste karke commit karo).
-2. Push karte hi dono build chalenge — **Actions** tab me dekho.
-3. Build pass hone par run page ke neeche **Artifacts** se download karo:
-   - `EcomLedger-unsigned-ipa` — iPhone ke liye
-   - `EcomLedger-debug-apk` — Android ke liye
+1. `.github/workflows/main.yml` repo me honi chahiye.
+2. Push karte hi build chalegi — **Actions** tab me dekho.
+3. Pass hone par run page ke neeche **Artifacts** se `EcomLedger-unsigned-ipa` download karo.
 4. IPA unsigned hoti hai: **AltStore ya Sideloadly** se apni Apple ID se sign karke iPhone par lagao.
-   Free Apple ID par app lagbhag 7 din chalti hai, phir dobara sign karna padta hai.
+   Free Apple ID par lagbhag 7 din chalti hai, phir dobara sign karna padta hai.
+
+## Xcode me kholna
+
+`EcomLedger.xcodeproj` kholo, scheme **EcomLedger**, iOS 17+ simulator ya iPhone chuno, Run dabao.
+Bundle ID: `com.wemake.ecomledger`.
 
 ## Files
 
-- `index.html` — poori app, ek hi file, koi CDN nahi (offline)
-- `capacitor.config.json` / `package.json` — Capacitor 7 setup (`com.wemake.ecomledger`)
-- `scripts/assemble.py` — `index.html` ko `www/` me copy karta hai
-- `scripts/patch-ios.py` / `scripts/patch-android.py` — naam + icon set karte hain
-- `resources/icon-1024.png.b64` — app icon (base64 text; build ke time PNG banti hai)
-
-## Data safety
-
-Data phone ke andar hi rehta hai. App delete/reinstall karne se pehle
-Settings → **Backup banao** se backup file Files/Downloads me save hui hai ya nahi, check kar lena.
+- `EcomLedger/EcomLedgerApp.swift` — app entry, theme apply
+- `EcomLedger/Models.swift` — entry model, store, totals, theme, formatting
+- `EcomLedger/ContentView.swift` — glass bottom bar + tabs
+- `EcomLedger/HomeView.swift` — hisaab dashboard
+- `EcomLedger/EntriesView.swift` — entries list
+- `EcomLedger/EntryFormView.swift` — add/edit sheet
+- `EcomLedger/SettingsView.swift` — theme, rang, backup/restore
+- `EcomLedger/Components.swift` — card, entry row, chip, ring
+- `resources/icon-1024.png.b64` — app icon (base64; build ke time PNG banti hai)
