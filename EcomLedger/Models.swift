@@ -36,6 +36,14 @@ struct LedgerEntry: Identifiable, Codable, Equatable {
     var note: String
     var date: Date
     var createdAt: Date = Date()
+    /// Flipkart / Meesho / Amazon / Offline — purani entries me nahi hota, isliye optional.
+    var platform: String? = nil
+
+    var platformName: String { platform ?? "" }
+}
+
+enum Platform {
+    static let all = ["Flipkart", "Meesho", "Amazon", "Offline", "Other"]
 }
 
 // MARK: - Period
@@ -146,6 +154,28 @@ final class LedgerStore: ObservableObject {
         return map
             .map { (category: $0.key, amount: $0.value) }
             .sorted { $0.amount > $1.amount }
+    }
+
+    /// Return charge category ka kul kharcha (seller ke liye khaas number).
+    func returnChargeTotal(for period: Period) -> Double {
+        entries
+            .filter { $0.type == .expense && $0.category == "Return charge" && period.contains($0.date) }
+            .reduce(0) { $0 + $1.amount }
+    }
+
+    /// Platform-wise kamaya / kharcha / net, net ke hisaab se bade se chhota.
+    func platformTotals(for period: Period)
+        -> [(platform: String, income: Double, expense: Double, net: Double)] {
+        var map: [String: (income: Double, expense: Double)] = [:]
+        for e in entries where period.contains(e.date) && !e.platformName.isEmpty {
+            var v = map[e.platformName] ?? (0, 0)
+            if e.type == .income { v.income += e.amount } else { v.expense += e.amount }
+            map[e.platformName] = v
+        }
+        return map
+            .map { (platform: $0.key, income: $0.value.income,
+                    expense: $0.value.expense, net: $0.value.income - $0.value.expense) }
+            .sorted { $0.net > $1.net }
     }
 
     func add(_ entry: LedgerEntry) {

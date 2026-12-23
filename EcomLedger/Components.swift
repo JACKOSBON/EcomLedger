@@ -22,6 +22,14 @@ struct EntryRow: View {
     let accent: AccentTheme
 
     private var isIncome: Bool { entry.type == .income }
+
+    private var subtitle: String {
+        var parts: [String] = []
+        if !entry.note.isEmpty { parts.append(entry.category) }
+        if !entry.platformName.isEmpty { parts.append(entry.platformName) }
+        parts.append(DayLabel.string(for: entry.date))
+        return parts.joined(separator: " · ")
+    }
     private var tint: Color { isIncome ? accent.color : .red }
 
     var body: some View {
@@ -39,9 +47,7 @@ struct EntryRow: View {
                 Text(entry.note.isEmpty ? entry.category : entry.note)
                     .font(.system(size: 15, weight: .semibold))
                     .lineLimit(1)
-                Text(entry.note.isEmpty
-                     ? DayLabel.string(for: entry.date)
-                     : "\(entry.category) · \(DayLabel.string(for: entry.date))")
+                Text(subtitle)
                     .font(.system(size: 12.5))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

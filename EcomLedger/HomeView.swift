@@ -21,7 +21,9 @@ struct HomeView: View {
                 periodPicker
                 heroCard
                 duoCards
+                statsCard
                 categoryCard
+                platformCard
                 recentCard
             }
             .padding(.horizontal, 18)
@@ -125,17 +127,15 @@ struct HomeView: View {
         }
         .foregroundStyle(.white)
         .padding(24)
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(accent.gradient)
-                Circle()
-                    .fill(Color.white.opacity(0.13))
-                    .frame(width: 230, height: 230)
-                    .offset(x: 150, y: -110)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        )
+        .background(accent.gradient,
+                    in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            Circle()
+                .fill(Color.white.opacity(0.13))
+                .frame(width: 180, height: 180)
+                .offset(x: 60, y: -85)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .shadow(color: accent.color.opacity(0.35), radius: 22, x: 0, y: 12)
         .opacity(appeared ? 1 : 0)
         .animation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.1), value: appeared)
@@ -230,6 +230,101 @@ struct HomeView: View {
     private func fraction(_ amount: Double) -> Double {
         guard totals.expense > 0 else { return 0 }
         return amount / totals.expense
+    }
+
+    // MARK: Roz ka average + kul entries
+
+    private var periodDays: Int {
+        let cal = Calendar.current
+        switch period {
+        case .today:
+            return 1
+        case .week:
+            let weekday = cal.component(.weekday, from: Date())
+            return max(1, weekday - cal.firstWeekday + 1)
+        case .month:
+            return max(1, cal.component(.day, from: Date()))
+        case .all:
+            guard let first = store.entries.map(\.date).min() else { return 1 }
+            let days = cal.dateComponents([.day], from: cal.startOfDay(for: first),
+                                          to: cal.startOfDay(for: Date())).day ?? 0
+            return max(1, days + 1)
+        }
+    }
+
+    private var statsCard: some View {
+        Card {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Roz ka average net")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text(Money.format(totals.net / Double(periodDays)))
+                        .font(.system(size: 19, weight: .heavy))
+                        .foregroundStyle(totals.net >= 0 ? accent.color : Color.red)
+                        .monospacedDigit()
+                }
+                Spacer()
+                Divider().frame(height: 38)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Kul entries")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text("\(totals.incomeCount + totals.expenseCount)")
+                        .font(.system(size: 19, weight: .heavy))
+                        .monospacedDigit()
+                }
+                Spacer()
+                Divider().frame(height: 38)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Return charge")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text(Money.format(store.returnChargeTotal(for: period)))
+                        .font(.system(size: 19, weight: .heavy))
+                        .foregroundStyle(.red)
+                        .monospacedDigit()
+                }
+            }
+        }
+    }
+
+    // MARK: Platform-wise hisaab
+
+    @ViewBuilder
+    private var platformCard: some View {
+        let rows = store.platformTotals(for: period)
+        if !rows.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Platform-wise hisaab")
+                        .font(.system(size: 15, weight: .bold))
+                    ForEach(rows, id: \.platform) { row in
+                        HStack(spacing: 10) {
+                            Text(row.platform)
+                                .font(.system(size: 14.5, weight: .bold))
+                                .frame(width: 86, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Kamaya \(Money.format(row.income))")
+                                    .font(.system(size: 12.5))
+                                    .foregroundStyle(accent.color)
+                                Text("Kharcha \(Money.format(row.expense))")
+                                    .font(.system(size: 12.5))
+                                    .foregroundStyle(.red)
+                            }
+                            Spacer()
+                            Text(Money.format(row.net))
+                                .font(.system(size: 15, weight: .heavy))
+                                .foregroundStyle(row.net >= 0 ? accent.color : Color.red)
+                                .monospacedDigit()
+                        }
+                        if row.platform != rows.last?.platform {
+                            Divider()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Recent

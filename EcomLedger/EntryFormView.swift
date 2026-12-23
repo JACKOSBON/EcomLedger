@@ -13,6 +13,7 @@ struct EntryFormView: View {
     @State private var amountText: String
     @State private var category: String
     @State private var note: String
+    @State private var platform: String
     @State private var date: Date
     @State private var showDeleteConfirm = false
     @FocusState private var amountFocused: Bool
@@ -23,6 +24,7 @@ struct EntryFormView: View {
         _amountText = State(initialValue: existing.map { String(Int($0.amount)) } ?? "")
         _category = State(initialValue: existing?.category ?? EntryType.income.categories[0])
         _note = State(initialValue: existing?.note ?? "")
+        _platform = State(initialValue: existing?.platform ?? "")
         _date = State(initialValue: existing?.date ?? Date())
     }
 
@@ -40,6 +42,7 @@ struct EntryFormView: View {
                     typePicker
                     amountField
                     categoryPicker
+                    platformPicker
                     noteAndDate
                     saveButton
                     if existing != nil {
@@ -150,6 +153,26 @@ struct EntryFormView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: type)
     }
 
+    // MARK: Platform
+
+    private var platformPicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("PLATFORM (CHAAHO TOH)")
+                .font(.system(size: 12, weight: .bold))
+                .tracking(1)
+                .foregroundStyle(.secondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 9)],
+                      alignment: .leading, spacing: 9) {
+                ForEach(Platform.all, id: \.self) { name in
+                    Chip(title: name, selected: platform == name, selectedColor: accent.color) {
+                        platform = (platform == name) ? "" : name
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     // MARK: Note + date
 
     private var noteAndDate: some View {
@@ -223,13 +246,15 @@ struct EntryFormView: View {
             entry.category = category
             entry.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
             entry.date = date
+            entry.platform = platform.isEmpty ? nil : platform
             store.update(entry)
         } else {
             store.add(LedgerEntry(type: type,
                                   amount: rounded,
                                   category: category,
                                   note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-                                  date: date))
+                                  date: date,
+                                  platform: platform.isEmpty ? nil : platform))
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()

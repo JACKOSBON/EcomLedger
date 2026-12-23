@@ -142,6 +142,10 @@ struct SettingsView: View {
                     }
                 }
 
+                ShareLink(item: monthSummary) {
+                    wideButtonLabel("Is mahine ka hisaab share karo", symbol: "paperplane")
+                }
+
                 Button {
                     showImporter = true
                 } label: {
@@ -169,6 +173,24 @@ struct SettingsView: View {
         .padding(.vertical, 15)
         .background(Color(.tertiarySystemGroupedBackground),
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var monthSummary: String {
+        let t = store.totals(for: .month)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_IN")
+        f.dateFormat = "MMMM yyyy"
+        var lines = [
+            "EcomLedger — \(f.string(from: Date())) ka hisaab",
+            "Kamaya: \(Money.format(t.income))",
+            "Kharcha: \(Money.format(t.expense))",
+            "Net Bacha: \(Money.format(t.net))",
+            "Return charge: \(Money.format(store.returnChargeTotal(for: .month)))"
+        ]
+        for row in store.platformTotals(for: .month) {
+            lines.append("\(row.platform): net \(Money.format(row.net))")
+        }
+        return lines.joined(separator: "\n")
     }
 
     // MARK: About
