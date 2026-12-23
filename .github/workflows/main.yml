@@ -1,13 +1,13 @@
-# EcomLedger — GitHub Actions build (iOS unsigned IPA + Android APK)
-# Push par dono build chalte hain. Artifacts se IPA/APK download karo.
+# EcomLedger — native SwiftUI app ka unsigned IPA build (GitHub Actions)
+# Push par build chalta hai. Artifacts se IPA download karo.
 
-name: Build EcomLedger (IPA + APK)
+name: Build EcomLedger IPA (Native Swift)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**.md"]
+    paths-ignore: ["**.md"]
 
 jobs:
   build-ios:
@@ -16,46 +16,15 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Assemble app (index.html -> www)
-        run: python3 scripts/assemble.py
-
-      - name: Add iOS platform if missing
-        run: |
-          if [ ! -d ios ]; then
-            npx cap add ios
-          else
-            echo "ios/ pehle se hai, add skip"
-          fi
-
       # Icon repo me base64 text me hai (binary push nahi hota), yahan PNG banao
       - name: Decode app icon
-        run: base64 -D -i resources/icon-1024.png.b64 -o resources/icon-1024.png
+        run: base64 -D -i resources/icon-1024.png.b64 -o EcomLedger/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 
-      - name: Patch iOS (naam + icon)
-        run: python3 scripts/patch-ios.py
-
-      - name: Sync Capacitor (iOS)
-        run: npx cap sync ios
-
-      - name: Pod install
-        run: |
-          if [ -f ios/App/Podfile ]; then
-            cd ios/App && pod install
-          fi
-
-      - name: Build iOS app (unsigned)
+      - name: Build iOS app (unsigned, native Swift)
         run: |
           xcodebuild \
-            -workspace ios/App/App.xcworkspace \
-            -scheme App \
+            -project EcomLedger.xcodeproj \
+            -scheme EcomLedger \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -66,10 +35,10 @@ jobs:
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          cp -R build/Build/Products/Release-iphoneos/EcomLedger.app Payload/
           zip -r EcomLedger-unsigned.ipa Payload
           ls -lh EcomLedger-unsigned.ipa
-          echo "### EcomLedger IPA tayyar hai 📱" >> $GITHUB_STEP_SUMMARY
+          echo "### EcomLedger native IPA tayyar hai 📱" >> $GITHUB_STEP_SUMMARY
           echo "Neeche Artifacts se **EcomLedger-unsigned-ipa** download karo, phir AltStore/Sideloadly se iPhone par lagao." >> $GITHUB_STEP_SUMMARY
 
       - name: Upload unsigned IPA artifact
@@ -77,57 +46,4 @@ jobs:
         with:
           name: EcomLedger-unsigned-ipa
           path: EcomLedger-unsigned.ipa
-          if-no-files-found: error
-
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      # Android SDK GitHub ke ubuntu runner par pehle se hota hai;
-      # alag setup-android step ki zaroorat nahi hai.
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Assemble app (index.html -> www)
-        run: python3 scripts/assemble.py
-
-      - name: Add Android platform if missing
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          else
-            echo "android/ pehle se hai, add skip"
-          fi
-
-      - name: Patch Android (naam)
-        run: python3 scripts/patch-android.py
-
-      - name: Sync Capacitor (Android)
-        run: npx cap sync android
-
-      - name: Build debug APK
-        run: |
-          cd android
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload debug APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: EcomLedger-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
