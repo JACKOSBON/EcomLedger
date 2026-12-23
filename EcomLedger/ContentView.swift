@@ -103,9 +103,11 @@ struct ContentView: View {
                     .font(.system(size: 20, weight: .semibold))
                 Text(target.label)
                     .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(selected ? accent.color : Color.secondary)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(selected ? accent.color.opacity(0.13) : Color.clear,
                         in: Capsule())

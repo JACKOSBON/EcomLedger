@@ -122,7 +122,7 @@ struct EntryFormView: View {
                 .monospacedDigit()
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.center)
-                .frame(width: 230)
+                .frame(width: 175)
                 .focused($amountFocused)
         }
         .frame(maxWidth: .infinity)

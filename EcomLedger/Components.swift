@@ -71,7 +71,9 @@ struct Chip: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13.5, weight: .semibold))
-                .padding(.horizontal, 15)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 13)
                 .padding(.vertical, 10)
                 .foregroundStyle(selected ? Color.white : Color.primary)
                 .background(selected ? selectedColor : Color(.tertiarySystemGroupedBackground),
@@ -106,6 +108,9 @@ struct RingView: View {
                 Text("\(percent)%")
                     .font(.system(size: 19, weight: .bold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .padding(.horizontal, 8)
                     .contentTransition(.numericText())
                 Text("kharcha")
                     .font(.system(size: 10.5))
